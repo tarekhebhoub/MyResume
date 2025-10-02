@@ -13,24 +13,33 @@
       --muted: #9aa4b2;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
     }
-    html,body{height:100%;}
-    body{
-      margin:0;
-      background:linear-gradient(180deg,var(--bg) 0%, #331127 100%);
-      color:var(--text);
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-      display:flex;align-items:center;justify-content:center;padding:24px;
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg) 0%, #331127 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+      overflow-y: auto; /* ✅ allow vertical scrolling */
     }
 
-    .terminal{
-      width:min(980px,96vw);
-      background:rgba(0,0,0,0.15);
-      border-radius:12px;
-      box-shadow:0 20px 50px rgba(0,0,0,0.6);
-      padding:26px 28px;
-      border:1px solid rgba(255,255,255,0.03);
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px;
     }
+
+    .terminal {
+      width: min(980px, 96vw);
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      padding: 26px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      margin: 40px 0; /* ✅ add margin so it’s not glued to top/bottom */
+    }
+
 
     .header{display:flex;gap:12px;align-items:center;margin-bottom:14px}
     .dots{display:flex;gap:8px}
@@ -39,7 +48,13 @@
     .dot.yellow{background:#ffbd2e}
     .dot.green{background:#27c93f}
 
-    .screen{background:transparent;padding:12px 6px;min-height:320px}
+    .screen {
+      background: transparent;
+      padding: 12px 6px;
+      min-height: 320px;
+      max-height: 70vh;   /* ✅ keep it inside the card */
+      overflow-y: auto;   /* ✅ scroll only inside the terminal */
+    }
 
     .line{white-space:pre-wrap;word-break:break-word;line-height:1.6}
 
@@ -67,6 +82,11 @@
     .links a{color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(155,110,240,0.15)}
 
     .terminal, .terminal *{user-select:none}
+
+    .links, .links * {
+      user-select: text;   /* ✅ allow copy inside contact part */
+    }
+  
   </style>
 </head>
 <body>
@@ -111,7 +131,8 @@
       },
       {
         cmd: 'tree ./links/',
-        out: './links/\n├── Email: hebhoubtarekziad@gmail.com\n├── LinkedIn: linkedin.com/in/hebhoub-tarek-ziad\n└── GitHub: github.com/tarekhebhoub'
+        out: './links/\n├── Email: hebhoubtarekziad@gmail.com\n├── LinkedIn: linkedin.com/in/hebhoub-tarek-ziad\n└── GitHub: github.com/tarekhebhoub',
+        class: 'links'
       }
     ];
 
@@ -178,6 +199,7 @@
           for(let l=0;l<outLines.length;l++){
             const outLine = document.createElement('div');
             outLine.className = 'line out';
+            if (item.class) outLine.classList.add(item.class);
             screen.appendChild(outLine);
             await typeText(outLine, outLines[l], OUT_DELAY);
           }
