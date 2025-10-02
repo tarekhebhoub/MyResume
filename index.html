@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terminal-style Resume - Hebhoub Tarek Ziad</title>
+  <style>
+    :root{
+      --bg:#2b0f1f; /* deep purple */
+      --text:#e6e1dc;
+      --prompt:#52ff6b; /* green prompt */
+      --accent:#9b6ef0; /* purple accent */
+      --muted: #9aa4b2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg) 0%, #331127 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+
+    .terminal{
+      width:min(980px,96vw);
+      background:rgba(0,0,0,0.15);
+      border-radius:12px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.6);
+      padding:26px 28px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .header{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    .dots{display:flex;gap:8px}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .dot.red{background:#ff5f56}
+    .dot.yellow{background:#ffbd2e}
+    .dot.green{background:#27c93f}
+
+    .screen{background:transparent;padding:12px 6px;min-height:320px}
+
+    .line{white-space:pre-wrap;word-break:break-word;line-height:1.6}
+
+    .prompt{color:var(--prompt);}
+    .cmd{color:var(--text)}
+    .out{color:var(--text);margin-left:8px}
+    .muted{color:var(--muted)}
+    .accent{color:var(--accent)}
+
+    .cursor{
+      display:inline-block;
+      width:10px;height:18px;
+      background:var(--text);
+      margin-left:4px;
+      vertical-align:middle;
+      animation:blink 1s steps(2,start) infinite;
+    }
+    @keyframes blink{50%{opacity:0}}
+
+    @media (max-width:520px){
+      .terminal{padding:18px}
+      .screen{min-height:260px}
+    }
+
+    .links a{color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(155,110,240,0.15)}
+
+    .terminal, .terminal *{user-select:none}
+  </style>
+</head>
+<body>
+  <main class="terminal" role="main" aria-label="Terminal resume">
+    <div class="header">
+      <div class="dots">
+        <div class="dot red" aria-hidden></div>
+        <div class="dot yellow" aria-hidden></div>
+        <div class="dot green" aria-hidden></div>
+      </div>
+      <div class="muted" style="margin-left:auto">tarek@resume:~/profile$</div>
+    </div>
+
+    <section class="screen" id="screen" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const sequence = [
+      {
+        cmd: 'cat about.txt',
+        out: `Hi, I'm Hebhoub Tarek Ziad!\n\nA cybersecurity graduate passionate about safeguarding digital systems and building innovative solutions.\n- Skilled in penetration testing (Top 3% TryHackMe)\n- Proficient in React, Django, and full-stack development\n- Experienced in offensive security, reverse engineering, and IDS setups`
+      },
+      {
+        cmd: 'cat education.txt',
+        out: `Education:\n- Master's in Computer Systems Security, USTHB (2023–2025)\n- Bachelor's in Software Engineering, USTHB (2020–2023)`
+      },
+      {
+        cmd: 'ls -l experience/',
+        out: `experience/\n├── AI-Based Asset Management System (CYBEARS, 2025)\n├── Software Engineer Intern (Sonatrach, 2023)\n├── Freelance Projects (React/Django, 2023)\n└── CTF Player (TryHackMe, 2023–Present)`
+      },
+      {
+        cmd: 'cat skills.txt',
+        out: `Technical Skills:\n- Python, JavaScript, Bash, SQL\n- React, Django, REST APIs\n- MySQL, PostgreSQL, SQLite\n- Linux (Kali, Ubuntu), Windows (10, XP)\n\nCybersecurity:\n- Penetration Testing (web, privilege escalation)\n- Network Security (Snort, Wireshark, GNS3)\n- Reverse Engineering (Immunity Debugger, Mona)\n- Tools: Hydra, Nmap, Burp, Metasploit, tcpdump\n- SIEM: Elastic Stack (ELK), Elastic Security`
+      },
+      {
+        cmd: 'tree ./certs/',
+        out: `./certs/\n├── Certified Application Penetration Tester (CAPT, 2025)\n├── Elastic Security for SIEM (2025)\n└── Advent of Cyber (2023)`
+      },
+      {
+        cmd: 'cat languages.txt',
+        out: `Languages:\n- Arabic: native\n- French: professional\n- English: professional`
+      },
+      {
+        cmd: 'tree ./links/',
+        out: './links/\n├── Email: hebhoubtarekziad@gmail.com\n├── LinkedIn: linkedin.com/in/hebhoub-tarek-ziad\n└── GitHub: github.com/tarekhebhoub'
+      }
+    ];
+
+    const TYPE_DELAY = 30;
+    const CMD_PAUSE = 600;
+    const OUT_DELAY = 12;
+    const BETWEEN_CMD = 700;
+
+    const screen = document.getElementById('screen');
+
+    function createPromptLine(fullPrompt){
+      const line = document.createElement('div');
+      line.className = 'line';
+      const promptSpan = document.createElement('span');
+      promptSpan.className = 'prompt';
+      promptSpan.textContent = fullPrompt;
+      const cmdSpan = document.createElement('span');
+      cmdSpan.className = 'cmd';
+      cmdSpan.textContent = '';
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      line.appendChild(promptSpan);
+      line.appendChild(document.createTextNode(' '));
+      line.appendChild(cmdSpan);
+      line.appendChild(cursor);
+      screen.appendChild(line);
+      screen.scrollTop = screen.scrollHeight;
+      return {line, cmdSpan, cursor};
+    }
+
+    function typeText(targetSpan, text, delay){
+      return new Promise(resolve => {
+        let i=0;
+        const t = setInterval(()=>{
+          if(i>=text.length){
+            clearInterval(t); resolve(); return;
+          }
+          const ch = text[i++];
+          if(ch === '\n'){
+            const nl = document.createElement('div');
+            nl.className = 'line out';
+            nl.textContent = '';
+            screen.appendChild(nl);
+            targetSpan = nl;
+          } else {
+            targetSpan.textContent += ch;
+          }
+          screen.scrollTop = screen.scrollHeight;
+        }, delay);
+      });
+    }
+
+    async function runSequence(){
+      for(let i=0;i<sequence.length;i++){
+        const item = sequence[i];
+        const fullPrompt = 'tarek@resume:~/profile$';
+        const {cmdSpan, cursor} = createPromptLine(fullPrompt);
+        await typeText(cmdSpan, item.cmd, TYPE_DELAY);
+        cursor.remove();
+        await sleep(CMD_PAUSE);
+
+        if(item.out){
+          const outLines = item.out.split('\n');
+          for(let l=0;l<outLines.length;l++){
+            const outLine = document.createElement('div');
+            outLine.className = 'line out';
+            screen.appendChild(outLine);
+            await typeText(outLine, outLines[l], OUT_DELAY);
+          }
+        }
+        await sleep(BETWEEN_CMD);
+      }
+
+      const finalPrompt = document.createElement('div');
+      finalPrompt.className = 'line';
+      finalPrompt.innerHTML = '<span class="prompt">tarek@resume:~/profile$</span> <span class="muted">(end of resume)</span> <span class="cursor"></span>';
+      screen.appendChild(finalPrompt);
+      screen.scrollTop = screen.scrollHeight;
+    }
+
+    function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      window.addEventListener('keydown', e => { e.preventDefault(); e.stopPropagation(); }, {capture:true});
+      runSequence();
+    });
+  </script>
+</body>
+</html>
