@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"></script>
+  <script>
+  function onSubmit(token) {
+    document.getElementById("demo-form").submit();
+  }
+</script>
+  
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Terminal-style Resume - Hebhoub Tarek Ziad</title>
@@ -99,25 +106,16 @@
   </script>
 
 
-    <script type="text/javascript">
-      var onloadCallback = function() {
-        grecaptcha.enterprise.render('html_element', {
-          'sitekey' : '6Lf2tUYuAAAAALsbRhRIW7Zv7tPOkzvFtnEe0Oe8',
-          'action': 'LOGIN',
-        });
-      };
-    </script>
   
 </head>
 <body>
 
-  <form action="?" method="POST">
-      <div id="html_element"></div>
-      <br>
-      <input type="submit" value="Submit">
-    </form>
-      <script src="https://www.google.com/recaptcha/enterprise.js?onload=onloadCallback&render=explicit">
-    </script>
+<button class="g-recaptcha"
+    data-sitekey="6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"
+    data-callback='onSubmit'
+    data-action='submit'>
+  Submit
+</button>
 
   
   <main class="terminal" role="main" aria-label="Terminal resume">
