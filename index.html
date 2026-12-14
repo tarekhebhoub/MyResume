@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <script src="https://www.google.com/recaptcha/enterprise.js?render=6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"></script>
+  <script>
+  function onSubmit(token) {
+    document.getElementById("demo-form").submit();
+  }
+  </script>
   
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -110,11 +115,12 @@
   
   <main class="terminal" role="main" aria-label="Terminal resume">
 
-  <form action="?" method="POST">
-      <div class="g-recaptcha" data-sitekey="6LdagUcuAAAAAHnDeZzdLi3zllgEaeL2SB3unSXn"></div>
-      <br/>
-      <input type="submit" value="Submit">
-    </form>
+  <button class="g-recaptcha"
+    data-sitekey="6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"
+    data-callback='onSubmit'
+    data-action='submit'>
+    Submit
+  </button>
     
     <div class="header">
       <div class="dots">
