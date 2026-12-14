@@ -111,69 +111,21 @@
   <main class="terminal" role="main" aria-label="Terminal resume">
 
  
-<form id="demo-form" action="YOUR_EXISTING_FORM_ENDPOINT" method="POST">
+<form id="demo-form">
 
-  <!-- Keep your existing form fields here -->
+    <!-- Your existing form fields -->
 
-  <button
-    class="g-recaptcha"
-    data-sitekey="6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"
-    data-callback="onSubmit"
-    data-action="submit">
-    Submit
-  </button>
+    <div
+        class="g-recaptcha"
+        data-sitekey="6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"
+        data-callback="onSubmit"
+        data-action="submit">
+    </div>
 
-  <p id="recaptcha-status"></p>
+    <button type="submit">Submit</button>
 
 </form>
 
-
-<script>
-
-const WORKER_URL =
-  "https://recaptcha-assessor.tarek6221.workers.dev";
-
-async function onSubmit(token) {
-    const status = document.getElementById("recaptcha-status");
-
-    status.textContent = "Verifying with Google...";
-
-    try {
-        const response = await fetch(
-            `${WORKER_URL}/assess`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ token })
-            }
-        );
-
-        const result = await response.json();
-
-        console.log("reCAPTCHA assessment:", result);
-
-        if (!response.ok) {
-            throw new Error(result.error || "Assessment failed");
-        }
-
-        if (result.allowed) {
-            status.textContent =
-                `Verification successful! Score: ${result.score}`;
-        } else {
-            status.textContent =
-                `Verification rejected. Score: ${result.score}. Check console for details.`;
-        }
-
-    } catch (error) {
-        console.error(error);
-        status.textContent = "Verification service error: " + error.message;
-    }
-}
-
-</script>
-<p id="recaptcha-status"></p>
     
     <div class="header">
       <div class="dots">
