@@ -130,46 +130,51 @@
 <script src="https://www.google.com/recaptcha/enterprise.js?render=6Leej0YuAAAAAOcYz3VTItq4UolSNVmjZm896Isl"></script>
 
 <script>
-const WORKER_URL = "https://recaptcha-assessor.tarek6221.workers.dev";
+
+const WORKER_URL =
+  "https://recaptcha-assessor.tarek6221.workers.dev";
 
 async function onSubmit(token) {
-    const form = document.getElementById("demo-form");
     const status = document.getElementById("recaptcha-status");
 
-    status.textContent = "Verifying...";
+    status.textContent = "Verifying with Google...";
 
     try {
-        const response = await fetch(`${WORKER_URL}/assess`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ token })
-        });
+        const response = await fetch(
+            `${WORKER_URL}/assess`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ token })
+            }
+        );
 
         const result = await response.json();
 
-        if (!response.ok || !result.allowed) {
-            status.textContent =
-                "Verification failed. Please try again.";
+        console.log("reCAPTCHA assessment:", result);
 
-            grecaptcha.enterprise.reset();
-            return;
+        if (!response.ok) {
+            throw new Error(result.error || "Assessment failed");
         }
 
-        status.textContent = "Verification successful!";
-
-        HTMLFormElement.prototype.submit.call(form);
+        if (result.allowed) {
+            status.textContent =
+                `Verification successful! Score: ${result.score}`;
+        } else {
+            status.textContent =
+                `Verification rejected. Score: ${result.score}. Check console for details.`;
+        }
 
     } catch (error) {
-        console.error("reCAPTCHA error:", error);
-
-        status.textContent =
-            "Verification service unavailable. Please try again.";
+        console.error(error);
+        status.textContent = "Verification service error: " + error.message;
     }
 }
-</script>
 
+</script>
+<p id="recaptcha-status"></p>
     
     <div class="header">
       <div class="dots">
